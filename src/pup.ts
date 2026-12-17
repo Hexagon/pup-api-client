@@ -23,6 +23,7 @@ export class PupRestClient extends RestClient {
   private websocket?: WebSocket;
   private events: EventEmitter = new EventEmitter();
   private aborted: boolean = false;
+  private reconnectTimer?: ReturnType<typeof setTimeout>;
   /**
    * Constructs a new PupRestClient instance.
    *
@@ -190,9 +191,16 @@ export class PupRestClient extends RestClient {
             console.error("Error parsing WebSocket message:", error);
           }
         });
+        // A failed connection emits "error" before "close". Without a listener, ws
+        // throws it as an uncaught error (e.g. ECONNREFUSED when Pup is stopped).
+        this.websocket.on("error", () => {
+          /* Handled by the reconnect in "close" */
+        });
         this.websocket.on("close", () => {
           if (!this.aborted) {
-            setInterval(() => {
+            // One reconnect attempt per closed connection
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = setTimeout(() => {
               connect(); // Attempt to reconnect
             }, 2500);
           }
@@ -212,6 +220,7 @@ export class PupRestClient extends RestClient {
 
   close() {
     this.aborted = true;
+    clearTimeout(this.reconnectTimer);
     this.events.close();
     this.websocket?.close();
   }
