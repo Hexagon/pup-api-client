@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-17
+
 ### Fixed
 
 - Event stream: a failed connection (e.g. Pup stopped) no longer crashes the
@@ -15,6 +17,8 @@ and this project adheres to
 - Event stream: reconnect once per closed connection (2.5 s later) instead of
   starting a new repeating timer for every close, and stop reconnecting on
   `close()`
+- Type checking with Deno 2 (`override` modifier, typed `catch` variable), which
+  `deno publish` requires
 
 ## [1.0.6] - 2024-05-02
 

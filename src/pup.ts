@@ -53,7 +53,7 @@ export class PupRestClient extends RestClient {
    * @param token - The new API token provided by Pup.
    * @returns A promise that resolves when the token has been updated.
    */
-  refreshApiToken(token: string): void {
+  override refreshApiToken(token: string): void {
     this.token = token;
   }
 
