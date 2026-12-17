@@ -202,7 +202,7 @@ export class RestClient {
         } catch (_e) {
           return {};
         }
-      } catch (error) {
+      } catch (error: any) {
         // Throw errors after retries are exhausted
         if (retries >= this.retries) {
           if (error.name === "RestApiError") {
